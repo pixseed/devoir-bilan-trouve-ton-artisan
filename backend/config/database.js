@@ -56,6 +56,12 @@ const sequelize = new Sequelize(
     port: process.env.DB_PORT,
     dialect: process.env.DB_DIALECT,
     logging: false, // Désactive les logs SQL dans la console
+    dialectOptions: {
+      ssl:
+        process.env.DB_SSL === "true"
+          ? { rejectUnauthorized: true }
+          : undefined,
+    },
   },
 );
 
