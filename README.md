@@ -17,7 +17,7 @@ Devoir bilan : Formation Développeur Web & Web Mobile au Centre Européen de Fo
 |-------------|-------------|
 | Frontend | ![Netlify](https://img.shields.io/badge/Netlify-00C7B7?logo=netlify&logoColor=white) |
 | Backend | ![Render](https://img.shields.io/badge/Render-684678?logo=render&logoColor=white) |
-| Database | ![Railway](https://img.shields.io/badge/Railway-0B0D0E?logo=railway&logoColor=white) |
+| Database | [TiDB Cloud Starter — compatible MySQL](https://www.pingcap.com/tidb-cloud/) |
 
 | Qualité |         |
 |---------|---------|
@@ -79,6 +79,7 @@ Devoir bilan : Formation Développeur Web & Web Mobile au Centre Européen de Fo
     - [5.bis Lancement manuel (optionnel)](#5bis-lancement-manuel-optionnel)
     - [6. Lancement en mode pré-production](#6-lancement-en-mode-pré-production)
     - [7. Accès à l’application](#7-accès-à-lapplication)
+  - [Démonstration en ligne et hébergement](#démonstration-en-ligne-et-hébergement)
   - [API Endpoints](#api-endpoints)
     - [Artisans](#artisans)
     - [Catégories](#catégories)
@@ -144,7 +145,8 @@ L'objectif est de proposer une expérience utilisateur simple, accessible et res
 - dotenv
 
 ### Base de données
-- MySQL
+- MySQL en développement local
+- TiDB Cloud Starter, en mode compatible MySQL, pour la démonstration en ligne
 
 ---
 
@@ -405,6 +407,8 @@ Des alias (`as`) sont utilisés afin de faciliter les requêtes imbriquées avec
 
 ## Installation & Lancement
 
+Les étapes suivantes permettent de lancer le projet en local après un premier clonage. Aucun compte Netlify, Render ou TiDB n'est nécessaire.
+
 ### Prérequis
 
 Avant de lancer le projet, assurez-vous d’avoir installé :
@@ -447,7 +451,9 @@ npm install
 
 ### 2. Configuration des variables d'environnement
 
-**Fichier .env**
+**Configuration locale**
+
+Remplacer les valeurs d'exemple par les identifiants de votre serveur MySQL local et adapter le port si nécessaire. Conserver les fichiers `.env` hors du dépôt Git. Les identifiants de base de données doivent rester dans le backend.
 
 Créer un fichier `.env` dans le dossier `backend/` :
 
@@ -458,6 +464,7 @@ DB_PASSWORD=your_password
 DB_HOST=localhost
 DB_DIALECT=mysql
 DB_PORT=3306
+DB_SSL=false
 
 PORT=3000
 FRONTEND_URL=http://localhost:5173,http://localhost:4173
@@ -480,25 +487,16 @@ Exemple avec XAMPP :
 
 ### 4. Initialisation de la base de données
 
-Via MySQL Workbench :
+Dans MySQL Workbench, ouvrir une connexion à votre serveur MySQL local :
 
-1. Importer les fichiers présents dans le projet :
-   - `source database/SQL/schema.sql`
-   - `source database/SQL/seed.sql`
+1. Ouvrir et exécuter `database/SQL/schema.sql` pour créer la base `trouve_ton_artisan` et ses trois tables.
+2. Ouvrir et exécuter `database/SQL/seed.sql` pour insérer les données initiales : 4 catégories, 15 spécialités et 17 artisans.
 
-2. Créer/Réinitialiser la base de données :
-
-```
-Lancer le script schema.sql
-```
-
-3. Insérer les données :
-
-```
-Lancer le script seed.sql
-```
+**Attention :** `schema.sql` commence par `DROP DATABASE IF EXISTS trouve_ton_artisan` et supprime donc une éventuelle base locale de même nom. Ne le relancer que pour réinitialiser cette base. Exécuter `seed.sql` une seule fois après la création des tables vides.
 
 ### 5. Lancement en développement
+
+Revenir à la racine du dépôt si le terminal se trouve encore dans `frontend/` (`cd ..`), puis lancer :
 
 ```Bash
 npm run dev
@@ -558,6 +556,22 @@ Une fois le projet lancé :
 - Accéder au **Backend** : http://localhost:3000⁠
 
 Vous pouvez tester les [endpoints](#api-endpoints) via Postman (voir la section [API Documentation (Postman)](#api-documentation-postman))
+
+---
+
+## Démonstration en ligne et hébergement
+
+La démonstration actuelle utilise :
+
+- **Netlify** pour l'interface React.
+- **Render** pour l'API Express.
+- **TiDB Cloud Starter**, en mode compatible MySQL, pour la base de données.
+
+L'[application](https://auvergnerhonealpes-trouve-ton-artisan.netlify.app/) et l'[API](https://trouve-ton-artisan-api-xt2w.onrender.com/) sont accessibles sans installer le projet. Le premier chargement peut être plus lent lorsque l'API Render sort de veille. Les offres gratuites sont soumises aux limites des hébergeurs.
+
+Ces services correspondent au déploiement de cette démonstration : ils ne sont pas imposés pour lancer ou héberger votre propre copie. Un autre déploiement doit fournir un hébergement de fichiers statiques pour le frontend, un serveur Node.js pour l'API et une base compatible avec le schéma MySQL et les requêtes du projet.
+
+Pour un hébergement personnel, adapter les variables de connexion `DB_*`, `FRONTEND_URL` (origines autorisées par l'API), `VITE_API_URL` et `VITE_SITE_URL` aux adresses choisies. Activer `DB_SSL=true` lorsque la base exige TLS, le backend vérifie alors le certificat du serveur. Garder les identifiants de base côté backend et hors des variables `VITE_*`.
 
 ---
 
